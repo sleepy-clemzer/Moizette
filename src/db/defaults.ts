@@ -5,14 +5,14 @@ type Seed = [id: string, name: string, icon: string, color: string];
 const EXPENSES: Seed[] = [
   ['cat-logement', 'Logement', '🏠', '#3d5bd9'],
   ['cat-courses', 'Courses', '🛒', '#0f9a8a'],
-  ['cat-transport', 'Transport', '🚗', '#e0662a'],
-  ['cat-restaurants', 'Restaurants', '🍔', '#c98a00'],
+  ['cat-transport', 'Transport', '🚗', '#dd4f2a'],
+  ['cat-restaurants', 'Restaurants', '🍔', '#b89a00'],
   ['cat-loisirs', 'Loisirs', '🎮', '#8a5be0'],
   ['cat-sante', 'Santé', '💊', '#d6457f'],
   ['cat-abonnements', 'Abonnements', '📱', '#2f8fd6'],
   ['cat-shopping', 'Shopping', '🛍️', '#b14fc0'],
   ['cat-epargne', 'Épargne', '💰', '#4b9a3c'],
-  ['cat-divers', 'Divers', '📦', '#7a809c'],
+  ['cat-divers', 'Divers', '📦', '#a0622f'],
 ];
 
 const INCOMES: Seed[] = [

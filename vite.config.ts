@@ -32,7 +32,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'prompt',
       injectRegister: false,
-      includeAssets: ['icons/favicon.svg', 'icons/apple-touch-icon.png'],
+      includeAssets: ['icons/favicon.svg', 'icons/favicon-32.png', 'icons/apple-touch-icon.png'],
       manifest: {
         id: '/',
         name: APP.name,
@@ -44,7 +44,7 @@ export default defineConfig({
         scope: '/',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: APP.themeLight,
+        background_color: APP.splash,
         theme_color: APP.themeLight,
         categories: ['finance', 'productivity'],
         icons: [

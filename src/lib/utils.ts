@@ -15,3 +15,6 @@ export const normalize = (text: string) =>
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n > 1 ? many : one}`;
 
 export const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' ');
+
+/** Erreur dont le message est écrit pour être montré tel quel. */
+export class UserError extends Error {}

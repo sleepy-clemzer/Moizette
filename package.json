@@ -1,5 +1,5 @@
 {
-  "name": "budget-app",
+  "name": "moizette",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -13,8 +13,7 @@
     "typecheck": "tsc -b",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test",
-    "icons": "node scripts/generate-icons.mjs"
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",
@@ -42,7 +41,6 @@
     "@vitejs/plugin-react": "^6.4.0",
     "fake-indexeddb": "^6.2.9",
     "jsdom": "^31.3.0",
-    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",
     "vite": "^8.4.5",

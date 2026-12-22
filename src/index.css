@@ -1,0 +1,106 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/bricolage-grotesque/wght.css';
+
+/*
+ * Direction visuelle Moizette : vert forêt pour lire, noisette pour agir.
+ * La noisette est réservée à l'action, à l'onglet actif et au jour courant.
+ * Vert, orange et rouge vifs ne servent qu'à l'état des budgets.
+ */
+:root {
+  color-scheme: light dark;
+  --fond: #eef3ef;
+  --carte: #ffffff;
+  --creux: #dfe8e2;
+  --trait: #d3ded7;
+  --texte: #17382d;
+  --doux: #4d6459;
+  --foret: #17382d;
+  --sur-foret: #ffffff;
+  --sur-foret-doux: #bcd0c5;
+  --foret-creux: #35594b;
+  --noisette: #f2b06a;
+  --sur-noisette: #17382d;
+  --ok: #14804a;
+  --alerte: #b1500a;
+  --depasse: #c4242e;
+  --lien: #17603f;
+  --serie-depenses: #d4712a;
+  --serie-revenus: #2b9dbf;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fond: #0c1713;
+    --carte: #15251e;
+    --creux: #22392f;
+    --trait: #2a4338;
+    --texte: #eef6f1;
+    --doux: #a3baae;
+    --foret: #1f4537;
+    --foret-creux: #3d6655;
+    --ok: #45bd83;
+    --alerte: #f59b45;
+    --depasse: #ff8080;
+    --lien: #8fd9b4;
+  }
+}
+
+@theme inline {
+  --font-sans: 'Bricolage Grotesque Variable', -apple-system, 'Segoe UI', sans-serif;
+  --color-fond: var(--fond);
+  --color-carte: var(--carte);
+  --color-creux: var(--creux);
+  --color-trait: var(--trait);
+  --color-texte: var(--texte);
+  --color-doux: var(--doux);
+  --color-foret: var(--foret);
+  --color-sur-foret: var(--sur-foret);
+  --color-sur-foret-doux: var(--sur-foret-doux);
+  --color-foret-creux: var(--foret-creux);
+  --color-noisette: var(--noisette);
+  --color-sur-noisette: var(--sur-noisette);
+  --color-ok: var(--ok);
+  --color-alerte: var(--alerte);
+  --color-depasse: var(--depasse);
+  --color-lien: var(--lien);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-fond font-sans text-base text-texte antialiased;
+    overscroll-behavior-y: none;
+  }
+  /* 16 px minimum : en dessous, iOS zoome sur le champ au focus. */
+  input, select, textarea { font-size: max(16px, 1em); }
+  button, [role='button'], select, summary { cursor: pointer; }
+  button { touch-action: manipulation; }
+  :focus-visible { outline: 3px solid var(--lien); outline-offset: 2px; }
+  dialog { color: inherit; }
+  dialog::backdrop { background: rgb(8 11 28 / 0.55); }
+}
+
+@utility btn {
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-5 font-semibold transition-transform active:scale-[0.98] disabled:opacity-50;
+}
+@utility btn-principal { @apply btn bg-noisette text-sur-noisette; }
+@utility btn-second { @apply btn bg-creux text-texte; }
+@utility btn-danger { @apply btn bg-creux text-depasse; }
+@utility champ {
+  @apply min-h-12 w-full min-w-0 rounded-2xl border border-trait bg-carte px-4 text-texte placeholder:text-doux;
+}
+@utility carte { @apply rounded-3xl bg-carte; }
+@utility ligne { @apply flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left; }
+
+@keyframes monte { from { transform: translateY(24px); opacity: 0; } }
+@keyframes remplit { from { transform: scaleX(0); } }
+@keyframes secoue { 25% { transform: translateX(-6px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-3px); } }
+@utility anim-monte { animation: monte 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@utility anim-remplit { transform-origin: left; animation: remplit 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@utility anim-secoue { animation: secoue 0.3s; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
