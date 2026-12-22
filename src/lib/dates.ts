@@ -12,6 +12,9 @@ export const monthOf = (day: string) => day.slice(0, 7);
 export const currentMonth = (now = new Date()) => format(now, ISO_MONTH);
 export const shiftDay = (day: string, by: number) => format(addDays(toDate(day), by), ISO_DAY);
 export const shiftMonth = (month: string, by: number) => format(addMonths(toDate(`${month}-01`), by), ISO_MONTH);
+/** Nombre de mois de `from` à `to` : 0 si c'est le même. */
+export const monthsBetween = (from: string, to: string) =>
+  (Number(to.slice(0, 4)) - Number(from.slice(0, 4))) * 12 + Number(to.slice(5)) - Number(from.slice(5));
 export const daysInMonth = (month: string) => getDaysInMonth(toDate(`${month}-01`));
 export const isDay = (text: string) => /^\d{4}-\d{2}-\d{2}$/.test(text) && isValid(toDate(text));
 

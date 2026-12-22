@@ -1,30 +1,33 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useRef, useState } from 'react';
+import { RightIcon } from '../../components/Icons';
 import { AmountInput } from '../../components/AmountInput';
 import { useToast } from '../../components/Toast';
 import { CategoryIcon, MonthNav, Screen } from '../../components/ui';
-import { budgetsOfMonth, setBudget, transactionsOfMonth } from '../../db/repo';
+import { budgetsOfMonth, loadMonth, setBudget } from '../../db/repo';
 import type { Category } from '../../db/types';
-import { summarizeMonth } from '../../lib/budget';
 import { ofMonth, shiftMonth } from '../../lib/dates';
+import { plural } from '../../lib/utils';
 import { centsToInput, formatCents, parseAmount } from '../../lib/money';
 import { copyWithUndo } from './copyWithUndo';
+import { RolloverSheet } from './RolloverSheet';
 
 export function BudgetScreen({ month, onMonth, categories }: { month: string; onMonth: (m: string) => void; categories: Category[] }) {
   const toast = useToast();
   const data = useLiveQuery(async () => {
-    const [budgets, transactions, previous] = await Promise.all([
-      budgetsOfMonth(month),
-      transactionsOfMonth(month),
+    const [{ summary, budgets }, previous] = await Promise.all([
+      loadMonth(month, categories),
       budgetsOfMonth(shiftMonth(month, -1)),
     ]);
     return {
       month,
       planned: new Map(budgets.map((b) => [b.categoryId, b.plannedCents])),
-      summary: summarizeMonth(categories, budgets, transactions),
+      summary,
       hasPrevious: previous.length > 0,
     };
   }, [month, categories]);
+  const [rollover, setRollover] = useState(false);
+  const rolling = categories.filter((c) => c.rolloverFrom).length;
   // Pendant le changement de mois, ne pas montrer (ni modifier) les montants de l'ancien.
   const ready = data?.month === month ? data : null;
 
@@ -65,19 +68,35 @@ export function BudgetScreen({ month, onMonth, categories }: { month: string; on
                   month={month}
                   planned={ready.planned.get(c.id) ?? 0}
                   spent={ready.summary.lines.find((l) => l.category.id === c.id)?.spentCents ?? 0}
+                  carried={ready.summary.lines.find((l) => l.category.id === c.id)?.carriedCents ?? 0}
                 />
               ))}
+          </ul>
+          <ul className="carte mt-4 divide-y divide-trait">
+            <li>
+              <button className="ligne" onClick={() => setRollover(true)}>
+                <span className="flex-1"><span className="block font-semibold">Report du mois</span><span className="block text-sm text-doux">{rolling ? `Activé pour ${plural(rolling, 'catégorie')}` : 'Garder ce qui reste pour le mois suivant'}</span></span>
+                <RightIcon className="size-5 text-doux" />
+              </button>
+            </li>
+            <li>
+              <a href="#/objectifs" className="ligne">
+                <span className="flex-1"><span className="block font-semibold">Objectifs d’épargne</span><span className="block text-sm text-doux">Mettre de côté pour un projet</span></span>
+                <RightIcon className="size-5 text-doux" />
+              </a>
+            </li>
           </ul>
           {!ready.hasPrevious && ready.summary.plannedCents > 0 && (
             <p className="mt-3 px-1 text-sm text-doux">Le mois prochain, tu pourras copier le budget {ofMonth(month)} en un appui.</p>
           )}
         </>
       )}
+      {rollover && <RolloverSheet categories={categories} onClose={() => setRollover(false)} />}
     </Screen>
   );
 }
 
-function BudgetRow({ category, month, planned, spent }: { category: Category; month: string; planned: number; spent: number }) {
+function BudgetRow({ category, month, planned, spent, carried }: { category: Category; month: string; planned: number; spent: number; carried: number }) {
   const [text, setText] = useState(planned ? centsToInput(planned) : '');
   const focused = useRef(false);
   // Une valeur changée ailleurs (copie du mois dernier) met le champ à jour, sauf en pleine saisie.
@@ -92,6 +111,7 @@ function BudgetRow({ category, month, planned, spent }: { category: Category; mo
         <span className="min-w-0 flex-1">
           <span className="block truncate font-semibold">{category.name}</span>
           {spent > 0 && <span className="block text-sm text-doux">{formatCents(spent)} dépensés</span>}
+          {carried !== 0 && <span className="block text-sm text-doux">Report : {carried > 0 ? '+' : '−'}{formatCents(Math.abs(carried))}</span>}
         </span>
         <AmountInput
           aria-label={`Budget ${category.name} en euros`}

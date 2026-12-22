@@ -41,6 +41,7 @@ interface Category {
   type: 'expense' | 'income';
   archived: boolean;
   order: number;
+  rolloverFrom?: string; // premier mois dont le reste passe au suivant (v3)
 }
 
 interface Budget {
@@ -58,6 +59,7 @@ interface Transaction {
   categoryId: string;
   note?: string;
   recurringId?: string;  // si générée par une récurrence
+  goalId?: string;       // versement vers un objectif (v3)
   createdAt: number;
   updatedAt: number;
 }
@@ -70,6 +72,22 @@ interface Recurring {
   categoryId: string;
   dayOfMonth: number;    // 1–28
   active: boolean;
+}
+
+interface RecurringRun {   // v2 : récurrence déjà traitée pour un mois
+  id: string;            // `recurringId:YYYY-MM`
+  recurringId: string;
+  month: string;
+}
+
+interface Goal {           // v3
+  id: string;
+  name: string;
+  icon: string;
+  targetCents: number;
+  initialCents: number;  // déjà de côté avant le suivi
+  targetMonth?: string;  // "2027-07"
+  createdAt: number;
 }
 
 interface Meta {
@@ -93,6 +111,15 @@ interface Meta {
 8. **Import** CSV / XLSX : détection des colonnes, aperçu, mapping manuel des colonnes, validation Zod, rapport « X lignes importées, Y ignorées (raison) ».
 9. **Sauvegarde / restauration** : export JSON complet (avec `schemaVersion`), import JSON (fusion ou remplacement, avec confirmation). Rappel si aucun export depuis 14 jours.
 10. **Statistiques** : camembert des dépenses du mois, évolution sur 6 mois.
+
+### Ajouts après le MVP
+
+11. **Visite guidée** au premier lancement, à revoir depuis les réglages.
+12. **Reste par jour**, paiements à venir du mois déjà déduits.
+13. **Objectifs d'épargne** : montant, échéance, versements (dépenses d'épargne portant un `goalId`).
+14. **Bilan du mois** : comparaison au mois précédent (au même jour pour le mois en cours), plus grosses dépenses.
+15. **Verrouillage** par code à 4 chiffres, et Face ID ou empreinte via WebAuthn. Il protège des regards, il ne chiffre pas.
+16. **Report du mois**, choisi catégorie par catégorie.
 
 ## 5. Règles UX / UI
 

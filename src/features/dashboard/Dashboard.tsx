@@ -2,13 +2,14 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import type { ReactNode } from 'react';
 import { useToast } from '../../components/Toast';
 import { CategoryIcon, EmptyState, MonthNav, Screen } from '../../components/ui';
-import { budgetsOfMonth, transactionsOfMonth } from '../../db/repo';
+import { budgetsOfMonth, loadMonth } from '../../db/repo';
 import type { Category } from '../../db/types';
-import { perDayCents, summarizeMonth, type CategoryLine, type MonthSummary } from '../../lib/budget';
+import { perDayCents, upcomingExpenses, type CategoryLine, type MonthSummary } from '../../lib/budget';
 import { currentMonth, daysInMonth, ofMonth, shiftMonth, today } from '../../lib/dates';
 import { formatCents } from '../../lib/money';
 import { APP } from '../../../app.config';
 import { copyWithUndo } from '../budget/copyWithUndo';
+import { GoalSummary, useGoals } from '../goals/GoalsScreen';
 import { CategoryBar, MonthRuler } from './MonthBar';
 
 interface Props {
@@ -22,12 +23,11 @@ interface Props {
 export function Dashboard({ month, onMonth, categories, onAdd, banner }: Props) {
   const toast = useToast();
   const data = useLiveQuery(async () => {
-    const [budgets, transactions, previous] = await Promise.all([
-      budgetsOfMonth(month),
-      transactionsOfMonth(month),
+    const [{ summary, transactions }, previous] = await Promise.all([
+      loadMonth(month, categories),
       budgetsOfMonth(shiftMonth(month, -1)),
     ]);
-    return { month, summary: summarizeMonth(categories, budgets, transactions), hasPrevious: previous.length > 0 };
+    return { month, summary, upcomingCents: upcomingExpenses(transactions, today()), hasPrevious: previous.length > 0 };
   }, [month, categories]);
 
   const day = month === currentMonth() ? Number(today().slice(8)) : null;
@@ -39,7 +39,7 @@ export function Dashboard({ month, onMonth, categories, onAdd, banner }: Props) 
       <MonthNav month={month} onChange={onMonth} />
       {data && (
         <>
-          <Hero summary={data.summary} month={month} day={day} days={days} />
+          <Hero summary={data.summary} upcomingCents={data.upcomingCents} month={month} day={day} days={days} />
           {data.summary.plannedCents === 0 && (
             <div className="mt-3 flex flex-wrap gap-2">
               {data.hasPrevious && (
@@ -50,6 +50,7 @@ export function Dashboard({ month, onMonth, categories, onAdd, banner }: Props) 
               <a href="#/budget" className={data.hasPrevious ? 'btn-second flex-1' : 'btn-principal flex-1'}>Définir mon budget</a>
             </div>
           )}
+          <GoalsCard />
           <section className="mt-6">
             {data.summary.lines.length > 0 ? (
               <>
@@ -76,8 +77,23 @@ export function Dashboard({ month, onMonth, categories, onAdd, banner }: Props) 
   );
 }
 
-function Hero({ summary, month, day, days }: { summary: MonthSummary; month: string; day: number | null; days: number }) {
-  const { plannedCents, spentCents, remainingCents, incomeCents } = summary;
+function GoalsCard() {
+  const goals = useGoals();
+  if (!goals?.length) return null;
+  return (
+    <section className="mt-6">
+      <h2 className="mb-2 text-lg font-bold">Objectifs</h2>
+      <ul className="carte divide-y divide-trait">
+        {goals.map(({ goal, progress }) => (
+          <li key={goal.id}><a href="#/objectifs" className="block px-4 py-3"><GoalSummary goal={goal} progress={progress} /></a></li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Hero({ summary, upcomingCents, month, day, days }: { summary: MonthSummary; upcomingCents: number; month: string; day: number | null; days: number }) {
+  const { plannedCents, availableCents, carriedCents, spentCents, remainingCents, incomeCents } = summary;
   const hasBudget = plannedCents > 0;
   const over = remainingCents < 0;
   const past = month < currentMonth();
@@ -90,15 +106,23 @@ function Hero({ summary, month, day, days }: { summary: MonthSummary; month: str
       <p data-testid="reste" className="mb-4 text-[clamp(2.25rem,13vw,3.5rem)] leading-tight font-extrabold tracking-tight whitespace-nowrap">
         {formatCents(hasBudget ? Math.abs(remainingCents) : spentCents)}
       </p>
-      <MonthRuler spent={spentCents} planned={plannedCents} days={days} day={day} />
+      {hasBudget && day !== null && !over && (
+        <div className="mb-4 rounded-2xl bg-black/20 px-4 py-3">
+          <p data-testid="par-jour">
+            {perDay > 0 ? <>Tu peux dépenser <strong className="text-noisette">{formatCents(perDay)} par jour</strong> jusqu’au {days}</> : `Plus rien à dépenser jusqu’au ${days}`}
+          </p>
+          {upcomingCents > 0 && <p className="text-sm">{formatCents(upcomingCents)} de paiements à venir déjà déduits</p>}
+        </div>
+      )}
+      <MonthRuler spent={spentCents} planned={availableCents} days={days} day={day} />
       <div className="mt-3 space-y-0.5 text-sur-foret-doux">
         {hasBudget ? (
-          <p>{formatCents(spentCents)} dépensés sur {formatCents(plannedCents)}</p>
+          <p>{formatCents(spentCents)} dépensés sur {formatCents(availableCents)}</p>
         ) : (
           <p>Aucun budget défini pour ce mois.</p>
         )}
-        {hasBudget && perDay > 0 && (
-          <p><strong className="font-semibold text-noisette">{formatCents(perDay)} par jour</strong> jusqu’au {days}</p>
+        {hasBudget && carriedCents !== 0 && (
+          <p>{carriedCents > 0 ? 'dont' : 'après'} {formatCents(Math.abs(carriedCents))} {carriedCents > 0 ? 'reportés' : 'retirés'} {ofMonth(shiftMonth(month, -1))}</p>
         )}
         {incomeCents > 0 && <p>{formatCents(incomeCents)} de revenus</p>}
       </div>
@@ -107,7 +131,7 @@ function Hero({ summary, month, day, days }: { summary: MonthSummary; month: str
 }
 
 function Line({ line, today }: { line: CategoryLine; today: number | null }) {
-  const { category, plannedCents, spentCents, remainingCents, status } = line;
+  const { category, plannedCents, availableCents, carriedCents, spentCents, remainingCents, status } = line;
   const text = {
     ok: `Reste ${formatCents(remainingCents)}`,
     warning: remainingCents === 0 ? 'Budget atteint' : `Reste ${formatCents(remainingCents)}`,
@@ -124,9 +148,9 @@ function Line({ line, today }: { line: CategoryLine; today: number | null }) {
             <span className="truncate font-semibold">{category.name}</span>
             <span className={`shrink-0 text-sm font-semibold ${color}`}>{text}</span>
           </span>
-          {plannedCents > 0 && <CategoryBar spent={spentCents} planned={plannedCents} status={status} today={today} />}
+          {plannedCents > 0 && <CategoryBar spent={spentCents} planned={availableCents} status={status} today={today} />}
           <span className="block text-sm text-doux">
-            {plannedCents > 0 ? `${formatCents(spentCents)} sur ${formatCents(plannedCents)}` : `${formatCents(spentCents)} dépensés`}
+            {plannedCents > 0 ? `${formatCents(spentCents)} sur ${formatCents(availableCents)}${carriedCents ? ` (report ${carriedCents > 0 ? '+' : '−'}${formatCents(Math.abs(carriedCents))})` : ''}` : `${formatCents(spentCents)} dépensés`}
           </span>
         </span>
       </a>

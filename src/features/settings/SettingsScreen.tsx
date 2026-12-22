@@ -5,15 +5,19 @@ import { Screen } from '../../components/ui';
 import { getMetaNumber } from '../../db/repo';
 import { formatExportDate } from '../backup/BackupScreen';
 import { startTour } from '../tour/tour';
+import { getLock } from '../lock/lock';
 import { InstallHelp, isInstalled } from '../onboarding/InstallHelp';
 
 export function SettingsScreen() {
   const lastExport = useLiveQuery(async () => ({ at: await getMetaNumber('lastExportAt') }));
+  const lock = useLiveQuery(async () => ({ on: (await getLock()) !== null }));
   const links = [
     { href: '#/reglages/recurrences', icon: '🔁', title: 'Récurrences', text: 'Loyer, abonnements, salaire' },
+    { href: '#/objectifs', icon: '🌰', title: 'Objectifs d’épargne', text: 'Vacances, cadeau, coup dur' },
     { href: '#/reglages/categories', icon: '🏷️', title: 'Catégories', text: 'Ajouter, renommer, masquer' },
     { href: '#/reglages/import', icon: '📥', title: 'Importer un fichier', text: 'CSV ou Excel' },
     { href: '#/reglages/sauvegarde', icon: '🛟', title: 'Sauvegarde', text: lastExport ? `Dernière sauvegarde : ${formatExportDate(lastExport.at)}` : '…' },
+    { href: '#/reglages/verrouillage', icon: '🔒', title: 'Verrouillage', text: lock?.on ? 'Activé' : 'Face ID ou code à l’ouverture' },
   ];
   return (
     <Screen title="Réglages">

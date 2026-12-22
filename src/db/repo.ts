@@ -1,8 +1,9 @@
+import { carriedOver, summarizeMonth, type MonthSummary } from '../lib/budget';
 import { currentMonth } from '../lib/dates';
 import { uuid } from '../lib/utils';
 import { db, runId } from './db';
 import { DEFAULT_CATEGORIES } from './defaults';
-import type { Budget, Category, Recurring, Transaction } from './types';
+import type { Budget, Category, Goal, Recurring, Transaction } from './types';
 
 const inMonth = (month: string) => [`${month}-01`, `${month}-31`] as const;
 
@@ -56,6 +57,20 @@ export function replaceBudgets(month: string, budgets: Budget[]) {
   });
 }
 
+/** Tout ce qu'il faut pour afficher un mois, reports compris. */
+export async function loadMonth(month: string, categories: Category[]): Promise<{ summary: MonthSummary; transactions: Transaction[]; budgets: Budget[] }> {
+  const starts = categories.flatMap((c) => (c.rolloverFrom && c.rolloverFrom < month ? [c.rolloverFrom] : [])).sort();
+  const from = starts[0];
+  const [budgets, transactions, pastBudgets, pastTransactions] = await Promise.all([
+    budgetsOfMonth(month),
+    transactionsOfMonth(month),
+    from ? db.budgets.where('month').between(from, month, true, false).toArray() : [],
+    from ? db.transactions.where('date').between(`${from}-01`, `${month}-01`, true, false).toArray() : [],
+  ]);
+  const carried = carriedOver(month, categories, pastBudgets, pastTransactions);
+  return { summary: summarizeMonth(categories, budgets, transactions, carried), transactions, budgets };
+}
+
 // Catégories
 
 export const allCategories = () => db.categories.orderBy('order').toArray();
@@ -63,6 +78,13 @@ export const allCategories = () => db.categories.orderBy('order').toArray();
 export async function saveCategory(category: Omit<Category, 'order'> & { order?: number }) {
   const last = await db.categories.orderBy('order').last();
   await db.categories.put({ ...category, order: category.order ?? (last?.order ?? 0) + 1 });
+}
+
+export function setRollover(categoryIds: Set<string>, from: string) {
+  return db.categories.toCollection().modify((c) => {
+    if (!categoryIds.has(c.id)) delete c.rolloverFrom;
+    else c.rolloverFrom ??= from;
+  });
 }
 
 /** Les catégories non retenues sont archivées : elles restent disponibles dans les réglages. */
@@ -126,9 +148,31 @@ export function deleteRecurring(id: string) {
   });
 }
 
+// Objectifs d'épargne
+
+export const saveGoal = (goal: Goal) => db.goals.put(goal);
+
+/** Un versement est une dépense d'épargne : il compte dans le budget et apparaît dans l'historique. */
+export async function contribute(goal: Goal, amountCents: number, date: string): Promise<Transaction> {
+  const categories = await allCategories();
+  const category = categories.find((c) => c.id === 'cat-epargne') ?? categories.find((c) => c.type === 'expense' && !c.archived);
+  if (!category) throw new Error('Aucune catégorie de dépense');
+  return addTransaction({ type: 'expense', amountCents, date, categoryId: category.id, note: goal.name, goalId: goal.id });
+}
+
+/** Les versements restent dans l'historique, simplement détachés de l'objectif. */
+export function deleteGoal(id: string) {
+  return db.transaction('rw', db.goals, db.transactions, async () => {
+    await db.transactions.where('goalId').equals(id).modify((t) => {
+      delete t.goalId;
+    });
+    await db.goals.delete(id);
+  });
+}
+
 // Informations propres à l'appareil
 
-export type MetaKey = 'onboardingDone' | 'firstLaunchAt' | 'lastExportAt' | 'exportSnoozedAt' | 'tourDone';
+export type MetaKey = 'onboardingDone' | 'firstLaunchAt' | 'lastExportAt' | 'exportSnoozedAt' | 'tourDone' | 'reviewSeen' | 'lock' | 'lockFailures';
 export const setMeta = (key: MetaKey, value: unknown) => db.meta.put({ key, value });
 export async function getMetaNumber(key: MetaKey): Promise<number | null> {
   const value = (await db.meta.get(key))?.value;

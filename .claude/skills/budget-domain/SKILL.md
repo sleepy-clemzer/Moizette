@@ -12,10 +12,21 @@ description: Règles métier de l'appli Budget. À lire dès qu'on touche aux mo
 - `parseAmount` travaille sur le texte : virgule ou point décimal, espaces de milliers, signe, parenthèses, €.
 
 ## Reste à dépenser (`src/lib/budget.ts`)
-- Par catégorie : `prévu − dépenses du mois`.
-- Global : `somme des prévus − toutes les dépenses du mois`, **y compris** celles des catégories sans budget.
+- Par catégorie : `prévu + report − dépenses du mois`.
+- Global : `somme des prévus et des reports − toutes les dépenses du mois`, **y compris** celles des catégories sans budget.
 - Les revenus n'entrent pas dans le calcul.
 - Les opérations datées plus tard dans le mois comptent déjà (loyer à venir compris).
+
+- Par jour : reste global divisé par les jours restants, aujourd'hui compris.
+
+## Report (`carriedOver`)
+- Calculé à la volée, jamais stocké. Seul `rolloverFrom` (premier mois reporté) est enregistré sur la catégorie.
+- De proche en proche : `report = prévu + report précédent − dépensé`, positif ou négatif.
+- Un mois sans budget remet le report à zéro. Les mois antérieurs à l'activation ne changent pas.
+
+## Objectifs (`src/lib/goals.ts`)
+- Un versement est une dépense de la catégorie Épargne avec un `goalId` : une seule source de vérité, le budget et l'historique suivent.
+- Par mois : ce qui manquait au début du mois, divisé par les mois restants (mois en cours compris), arrondi au centime supérieur.
 
 ## Seuils (comparaison en entiers)
 | Part dépensée | État | Couleur |
@@ -40,10 +51,10 @@ Revenus : Salaire 💼, Autres revenus ➕.
 
 ## Export JSON (`src/features/backup/backup.ts`)
 ```json
-{ "app": "budget-local", "schemaVersion": 2, "exportedAt": "ISO", "data": { "categories": [], "budgets": [], "transactions": [], "recurrings": [], "recurringRuns": [] } }
+{ "app": "budget-local", "schemaVersion": 3, "exportedAt": "ISO", "data": { "categories": [], "budgets": [], "transactions": [], "recurrings": [], "recurringRuns": [], "goals": [] } }
 ```
 - `app` et le nom de la base ne changent **jamais**, même si l'appli change de nom.
-- `meta` n'est pas exportée : elle décrit l'appareil, pas le budget.
+- `meta` n'est pas exportée (verrou compris) : elle décrit l'appareil, pas le budget.
 - Import : validation Zod complète **avant** toute écriture, puis une seule transaction Dexie. Une version plus récente que l'appli est refusée, une plus ancienne est migrée.
 - Fusion : l'opération au `updatedAt` le plus récent gagne ; pour le reste, l'appareil garde sa version. Remplacement : confirmation obligatoire.
 

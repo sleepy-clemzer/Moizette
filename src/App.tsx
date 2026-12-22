@@ -10,10 +10,15 @@ import { BackupReminder } from './features/backup/BackupReminder';
 import { BackupScreen } from './features/backup/BackupScreen';
 import { BudgetScreen } from './features/budget/BudgetScreen';
 import { Dashboard } from './features/dashboard/Dashboard';
+import { GoalsScreen } from './features/goals/GoalsScreen';
 import { ImportScreen } from './features/import/ImportScreen';
+import { LockGate } from './features/lock/LockGate';
+import { LockSettings } from './features/lock/LockSettings';
 import { isInstalled } from './features/onboarding/InstallHelp';
 import { Onboarding } from './features/onboarding/Onboarding';
 import { RecurringScreen } from './features/recurring/RecurringScreen';
+import { ReviewReminder } from './features/review/ReviewReminder';
+import { ReviewScreen } from './features/review/ReviewScreen';
 import { CategoriesScreen } from './features/settings/CategoriesScreen';
 import { SettingsScreen } from './features/settings/SettingsScreen';
 import { startTourOnce } from './features/tour/tour';
@@ -39,7 +44,7 @@ export function App() {
   return (
     <>
       <UpdateBanner />
-      {state && (state.ready ? <Main categories={state.categories} /> : <Onboarding />)}
+      {state && (state.ready ? <LockGate><Main categories={state.categories} /></LockGate> : <Onboarding />)}
     </>
   );
 }
@@ -82,6 +87,12 @@ function Main({ categories }: { categories: Category[] }) {
 
   // flushSync : le champ doit exister et prendre le focus pendant l'appui, sinon iOS n'ouvre pas le clavier.
   const add = () => flushSync(() => setAdding(true));
+  const openReview = (m: string) => {
+    setMonth(m);
+    location.hash = '#/bilan';
+  };
+  // Les écrans secondaires gardent leur onglet d'origine actif.
+  const activeTab = tab === 'objectifs' ? 'budget' : tab === 'bilan' ? 'stats' : tab;
   const monthProps = { month, onMonth: setMonth, categories };
 
   return (
@@ -89,8 +100,10 @@ function Main({ categories }: { categories: Category[] }) {
       {tab === 'historique' ? <History key={sub} categories={categories} initialCategory={sub ?? ''} onAdd={add} />
         : tab === 'budget' ? <BudgetScreen {...monthProps} />
         : tab === 'stats' ? <Suspense><StatsScreen {...monthProps} /></Suspense>
+        : tab === 'objectifs' ? <GoalsScreen />
+        : tab === 'bilan' ? <ReviewScreen {...monthProps} />
         : tab === 'reglages' ? <Settings sub={sub} categories={categories} />
-        : <Dashboard {...monthProps} onAdd={add} banner={<BackupReminder />} />}
+        : <Dashboard {...monthProps} onAdd={add} banner={<><ReviewReminder onOpen={openReview} /><BackupReminder /></>} />}
 
       {(tab === '' || tab === 'historique' || tab === 'stats') && (
         <button
@@ -110,10 +123,10 @@ function Main({ categories }: { categories: Category[] }) {
               <a
                 href={`#/${id}`}
                 data-tour={id || undefined}
-                aria-current={tab === id ? 'page' : undefined}
-                className={cx('flex min-h-16 flex-col items-center justify-center gap-0.5 text-xs', tab === id ? 'font-bold text-texte' : 'font-medium text-doux')}
+                aria-current={activeTab === id ? 'page' : undefined}
+                className={cx('flex min-h-16 flex-col items-center justify-center gap-0.5 text-xs', activeTab === id ? 'font-bold text-texte' : 'font-medium text-doux')}
               >
-                <span className={cx('grid h-7 w-12 place-items-center rounded-full', tab === id && 'bg-noisette text-sur-noisette')}><Icon className="size-5.5" /></span>
+                <span className={cx('grid h-7 w-12 place-items-center rounded-full', activeTab === id && 'bg-noisette text-sur-noisette')}><Icon className="size-5.5" /></span>
                 {label}
               </a>
             </li>
@@ -131,6 +144,7 @@ function Settings({ sub, categories }: { sub: string | undefined; categories: Ca
     case 'recurrences': return <RecurringScreen categories={categories} />;
     case 'categories': return <CategoriesScreen categories={categories} />;
     case 'import': return <ImportScreen categories={categories} />;
+    case 'verrouillage': return <LockSettings />;
     case 'sauvegarde': return <BackupScreen />;
     default: return <SettingsScreen />;
   }

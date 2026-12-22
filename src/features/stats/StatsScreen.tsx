@@ -1,10 +1,11 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { RightIcon } from '../../components/Icons';
 import { CategoryIcon, EmptyState, MonthNav, Screen } from '../../components/ui';
 import { db } from '../../db/db';
 import type { Category } from '../../db/types';
-import { monthLabel, monthShort, shiftMonth } from '../../lib/dates';
+import { monthLabel, monthShort, ofMonth, shiftMonth } from '../../lib/dates';
 import { formatCents, formatCentsRound } from '../../lib/money';
 import { expensesByCategory, monthlyTotals, pieSlices, type Slice } from './stats';
 
@@ -24,6 +25,7 @@ export default function StatsScreen({ month, onMonth, categories }: { month: str
       <MonthNav month={month} onChange={onMonth} />
       {data && (
         <div className="space-y-6">
+          <a href="#/bilan" className="carte ligne justify-between font-semibold">Bilan {ofMonth(month)}<RightIcon className="size-5 text-doux" /></a>
           <section>
             <h2 className="mb-2 text-lg font-bold">Dépenses du mois</h2>
             {data.slices.length > 0 ? <MonthPie key={month} slices={data.slices} /> : (

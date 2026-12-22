@@ -76,8 +76,8 @@ export function History({ categories, initialCategory = '', onAdd }: { categorie
                         <CategoryIcon category={c ?? { icon: '❔', color: '#7a809c' }} />
                         <span className="min-w-0 flex-1">
                           <span className="block truncate font-semibold">{t.note || name}</span>
-                          {(t.note || t.recurringId) && (
-                            <span className="block truncate text-sm text-doux">{name}{t.recurringId && ', chaque mois'}</span>
+                          {(t.note || t.recurringId || t.goalId) && (
+                            <span className="block truncate text-sm text-doux">{name}{t.recurringId && ', chaque mois'}{t.goalId && ', objectif'}</span>
                           )}
                         </span>
                         <span className={t.type === 'income' ? 'font-semibold whitespace-nowrap text-ok' : 'font-semibold whitespace-nowrap'}>

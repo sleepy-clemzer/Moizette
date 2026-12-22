@@ -9,6 +9,8 @@ export interface Category {
   type: EntryType;
   archived: boolean;
   order: number;
+  /** Premier mois (YYYY-MM) dont le reste passe au suivant. Absent : pas de report. */
+  rolloverFrom?: string | undefined;
 }
 
 export interface Budget {
@@ -30,6 +32,8 @@ export interface Transaction {
   categoryId: string;
   note?: string | undefined;
   recurringId?: string | undefined;
+  /** Versement vers un objectif d'épargne. */
+  goalId?: string | undefined;
   createdAt: number;
   updatedAt: number;
 }
@@ -51,6 +55,19 @@ export interface RecurringRun {
   id: string;
   recurringId: string;
   month: string;
+}
+
+/** Objectif d'épargne. Les versements sont des opérations portant son `goalId`. */
+export interface Goal {
+  id: string;
+  name: string;
+  icon: string;
+  targetCents: number;
+  /** Déjà de côté avant de suivre l'objectif ici. */
+  initialCents: number;
+  /** Dernier mois pour l'atteindre (YYYY-MM), facultatif. */
+  targetMonth?: string | undefined;
+  createdAt: number;
 }
 
 export interface Meta {

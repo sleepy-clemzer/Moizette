@@ -147,7 +147,7 @@ test('aucun débordement horizontal ni cible trop petite, même sur petit écran
   await page.setViewportSize({ width: 320, height: 568 });
   await onboard(page);
   await add(page, '123456,78', 'Abonnements', { note: 'Une note très longue qui ne doit surtout pas élargir la page entière' });
-  for (const route of ['', 'historique', 'budget', 'stats', 'reglages', 'reglages/recurrences', 'reglages/categories', 'reglages/import', 'reglages/sauvegarde']) {
+  for (const route of ['', 'historique', 'budget', 'stats', 'reglages', 'reglages/recurrences', 'reglages/categories', 'reglages/import', 'reglages/sauvegarde', 'reglages/verrouillage', 'objectifs', 'bilan']) {
     await page.goto(`/#/${route}`);
     await page.waitForTimeout(150);
     const issues = await page.evaluate(() => ({

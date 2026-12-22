@@ -1,9 +1,9 @@
 import Dexie, { type Table } from 'dexie';
-import type { Budget, Category, Meta, Recurring, RecurringRun, Transaction } from './types';
+import type { Budget, Category, Goal, Meta, Recurring, RecurringRun, Transaction } from './types';
 
 /** Ne JAMAIS changer ce nom : les données des utilisateurs y sont rattachées. */
 export const DB_NAME = 'budget-local';
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 export const V1_STORES = {
   categories: 'id, type, order',
@@ -21,6 +21,7 @@ export class BudgetDB extends Dexie {
   transactions!: Table<Transaction, string>;
   recurrings!: Table<Recurring, string>;
   recurringRuns!: Table<RecurringRun, string>;
+  goals!: Table<Goal, string>;
   meta!: Table<Meta, string>;
 
   constructor(name = DB_NAME) {
@@ -36,6 +37,8 @@ export class BudgetDB extends Dexie {
           .toArray();
         await tx.table<RecurringRun, string>('recurringRuns').bulkPut(runsFromTransactions(generated));
       });
+    // v3 : objectifs d'épargne. Les champs ajoutés sont facultatifs, rien à convertir.
+    this.version(3).stores({ goals: 'id', transactions: 'id, date, categoryId, recurringId, goalId' });
   }
 }
 
