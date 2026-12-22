@@ -128,11 +128,11 @@ export function deleteRecurring(id: string) {
 
 // Informations propres à l'appareil
 
-export type MetaKey = 'onboardingDone' | 'firstLaunchAt' | 'lastExportAt' | 'exportSnoozedAt';
+export type MetaKey = 'onboardingDone' | 'firstLaunchAt' | 'lastExportAt' | 'exportSnoozedAt' | 'tourDone';
 export const setMeta = (key: MetaKey, value: unknown) => db.meta.put({ key, value });
 export async function getMetaNumber(key: MetaKey): Promise<number | null> {
   const value = (await db.meta.get(key))?.value;
   return typeof value === 'number' ? value : null;
 }
-export const isOnboardingDone = async () => (await db.meta.get('onboardingDone'))?.value === true;
+export const getMetaFlag = async (key: MetaKey) => (await db.meta.get(key))?.value === true;
 

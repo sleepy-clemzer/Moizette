@@ -10,6 +10,7 @@ import { today } from './lib/dates';
 
 vi.stubGlobal('scrollTo', () => {});
 vi.stubGlobal('matchMedia', () => ({ matches: false }));
+vi.mock('./features/tour/tour', () => ({ startTour: vi.fn(), startTourOnce: vi.fn() }));
 vi.mock('virtual:pwa-register/react', () => ({ useRegisterSW: () => ({ needRefresh: [false], updateServiceWorker: vi.fn() }) }));
 
 const open = () => render(<ToastProvider><App /></ToastProvider>);

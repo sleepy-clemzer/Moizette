@@ -4,7 +4,7 @@ import { flushSync } from 'react-dom';
 import { BudgetIcon, HomeIcon, ListIcon, PlusIcon, SettingsIcon, StatsIcon } from './components/Icons';
 import { useToast } from './components/Toast';
 import { UpdateBanner } from './components/UpdateBanner';
-import { allCategories, generateRecurring, isOnboardingDone } from './db/repo';
+import { allCategories, generateRecurring, getMetaFlag } from './db/repo';
 import type { Category } from './db/types';
 import { BackupReminder } from './features/backup/BackupReminder';
 import { BackupScreen } from './features/backup/BackupScreen';
@@ -16,6 +16,7 @@ import { Onboarding } from './features/onboarding/Onboarding';
 import { RecurringScreen } from './features/recurring/RecurringScreen';
 import { CategoriesScreen } from './features/settings/CategoriesScreen';
 import { SettingsScreen } from './features/settings/SettingsScreen';
+import { startTourOnce } from './features/tour/tour';
 import { EntrySheet } from './features/transactions/EntrySheet';
 import { History } from './features/transactions/History';
 import { currentMonth } from './lib/dates';
@@ -34,7 +35,7 @@ const TABS = [
 ];
 
 export function App() {
-  const state = useLiveQuery(async () => ({ ready: await isOnboardingDone(), categories: await allCategories() }));
+  const state = useLiveQuery(async () => ({ ready: await getMetaFlag('onboardingDone'), categories: await allCategories() }));
   return (
     <>
       <UpdateBanner />
@@ -54,6 +55,8 @@ function Main({ categories }: { categories: Category[] }) {
   useEffect(() => {
     if (isInstalled()) void navigator.storage?.persist?.();
   }, []);
+
+  useEffect(() => void startTourOnce(), []);
 
   // Au lancement et à chaque retour au premier plan : récurrences du mois, et passage au nouveau mois.
   useEffect(() => {
@@ -91,6 +94,7 @@ function Main({ categories }: { categories: Category[] }) {
 
       {(tab === '' || tab === 'historique' || tab === 'stats') && (
         <button
+          data-tour="ajouter"
           aria-label="Ajouter une opération"
           onClick={add}
           className="fixed right-[max(1rem,calc(50vw-15rem))] bottom-[calc(env(safe-area-inset-bottom)+5rem)] z-20 grid size-16 place-items-center rounded-3xl bg-noisette text-sur-noisette shadow-lg transition-transform active:scale-95"
@@ -105,6 +109,7 @@ function Main({ categories }: { categories: Category[] }) {
             <li key={id} className="flex-1">
               <a
                 href={`#/${id}`}
+                data-tour={id || undefined}
                 aria-current={tab === id ? 'page' : undefined}
                 className={cx('flex min-h-16 flex-col items-center justify-center gap-0.5 text-xs', tab === id ? 'font-bold text-texte' : 'font-medium text-doux')}
               >

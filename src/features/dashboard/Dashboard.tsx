@@ -85,7 +85,7 @@ function Hero({ summary, month, day, days }: { summary: MonthSummary; month: str
   const perDay = day === null ? 0 : perDayCents(remainingCents, day, days);
 
   return (
-    <section aria-label="Résumé du mois" className="rounded-3xl bg-foret p-5 text-sur-foret">
+    <section data-tour="reste" aria-label="Résumé du mois" className="rounded-3xl bg-foret p-5 text-sur-foret">
       <p className="text-sur-foret-doux">{title}</p>
       <p data-testid="reste" className="mb-4 text-[clamp(2.25rem,13vw,3.5rem)] leading-tight font-extrabold tracking-tight whitespace-nowrap">
         {formatCents(hasBudget ? Math.abs(remainingCents) : spentCents)}

@@ -22,12 +22,15 @@ export const test = base.extend<{ guard: void }>({
 });
 export { expect };
 
-export async function onboard(page: Page) {
+export async function onboard(page: Page, { keepTour = false } = {}) {
   await page.goto('/');
   await page.getByRole('button', { name: 'Continuer' }).tap();
   await page.getByRole('button', { name: 'Continuer dans le navigateur' }).tap();
   await page.getByRole('button', { name: 'Commencer' }).tap();
   await expect(page.getByText('Aucune dépense ce mois-ci')).toBeVisible();
+  if (keepTour) return;
+  await page.getByRole('button', { name: 'Passer la visite' }).tap();
+  await expect(page.locator('.driver-popover')).toBeHidden();
 }
 
 export async function add(page: Page, amount: string, category: string, opts: { note?: string; income?: boolean } = {}) {

@@ -25,6 +25,7 @@ Une application web progressive (PWA) de **gestion de budget personnel**, en fra
 - Papa Parse (CSV) + SheetJS/xlsx (Excel) pour l'import
 - Zod pour valider toutes les données importées
 - date-fns (locale `fr`)
+- driver.js pour la visite guidée (chargé à la demande)
 - Vitest + Testing Library pour les tests unitaires, Playwright pour les tests E2E
 - Déploiement : Vercel (plan Hobby), build statique
 

@@ -1,0 +1,43 @@
+.driver-popover.visite {
+  max-width: min(22rem, calc(100vw - 2rem));
+  padding: 1.25rem;
+  border-radius: 1.5rem;
+  background: var(--carte);
+  color: var(--texte);
+  font-family: inherit;
+}
+.driver-popover.visite * { font-family: inherit; }
+.driver-popover.visite .driver-popover-title { padding-right: 4rem; font-size: 1.25rem; font-weight: 700; line-height: 1.25; }
+.driver-popover.visite .driver-popover-description { margin-top: 0.5rem; font-size: 1rem; line-height: 1.5; color: var(--texte); }
+.driver-popover.visite .driver-popover-close-btn {
+  top: 0.6rem;
+  right: 0.5rem;
+  width: auto;
+  height: 2.75rem;
+  padding: 0 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--doux);
+}
+.driver-popover.visite .driver-popover-footer { margin-top: 1rem; }
+.driver-popover.visite .driver-popover-progress-text { font-size: 0.875rem; color: var(--doux); }
+.driver-popover.visite .driver-popover-navigation-btns { gap: 0.5rem; }
+.driver-popover.visite .driver-popover-footer button {
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 1rem;
+  background: var(--creux);
+  color: var(--texte);
+  font-size: 1rem;
+  font-weight: 600;
+  text-shadow: none;
+  white-space: nowrap;
+}
+.driver-popover.visite .driver-popover-footer .driver-popover-next-btn { background: var(--noisette); color: var(--sur-noisette); }
+.driver-popover.visite .driver-popover-prev-btn.driver-popover-btn-disabled { display: none; }
+.driver-popover.visite .driver-popover-arrow-side-top { border-top-color: var(--carte); }
+.driver-popover.visite .driver-popover-arrow-side-bottom { border-bottom-color: var(--carte); }
+.driver-popover.visite .driver-popover-arrow-side-left { border-left-color: var(--carte); }
+.driver-popover.visite .driver-popover-arrow-side-right { border-right-color: var(--carte); }

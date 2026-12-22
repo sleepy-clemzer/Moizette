@@ -4,6 +4,7 @@ import { RightIcon } from '../../components/Icons';
 import { Screen } from '../../components/ui';
 import { getMetaNumber } from '../../db/repo';
 import { formatExportDate } from '../backup/BackupScreen';
+import { startTour } from '../tour/tour';
 import { InstallHelp, isInstalled } from '../onboarding/InstallHelp';
 
 export function SettingsScreen() {
@@ -26,6 +27,13 @@ export function SettingsScreen() {
             </a>
           </li>
         ))}
+        <li>
+          <button className="ligne py-3" onClick={() => void startTour()}>
+            <span aria-hidden="true" className="w-8 text-center text-2xl">🧭</span>
+            <span className="min-w-0 flex-1"><span className="block font-semibold">Visite guidée</span><span className="block text-sm text-doux">Revoir comment marche l’application</span></span>
+            <RightIcon className="size-5 text-doux" />
+          </button>
+        </li>
       </ul>
       {!isInstalled() && (
         <section className="mt-6">
