@@ -32,6 +32,7 @@ Choisir l'adresse définitive avant de la partager : les données sont rattaché
 - `CLAUDE.md` : produit, règles et modèle de données. `.claude/skills/budget-domain` : règles métier.
 - `app.config.ts` : nom et couleurs système. `src/index.css` : palette. `public/icons` et `assets/logo` : icônes et logo.
 - `src/db` : base locale (Dexie) et migrations. `src/features` : un dossier par écran. `src/lib` : montants, dates, calculs, lecture des fichiers.
+- `vendor` : SheetJS (lecture d'Excel), version corrigée publiée par l'éditeur ; celle de npm est ancienne et vulnérable.
 - `samples` : fichiers d'exemple pour tester l'import.
 
 ## Confidentialité
