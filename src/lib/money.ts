@@ -4,10 +4,13 @@ const EUR_ROUND = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 
 /** Au-delà, la saisie est considérée comme une erreur (10 millions d'euros). */
 export const MAX_CENTS = 1_000_000_000;
 
-export const formatCents = (cents: number) => EUR.format(cents / 100);
+// L'espace fine des milliers est presque invisible dans la police de l'appli.
+const widen = (text: string) => text.replace(/\u202f/g, '\u00a0');
+
+export const formatCents = (cents: number) => widen(EUR.format(cents / 100));
 
 /** Pour les axes et résumés, sans les centimes. */
-export const formatCentsRound = (cents: number) => EUR_ROUND.format(cents / 100);
+export const formatCentsRound = (cents: number) => widen(EUR_ROUND.format(cents / 100));
 
 /** Valeur à placer dans un champ : `1250` donne `12,50`, `1200` donne `12`. */
 export function centsToInput(cents: number): string {

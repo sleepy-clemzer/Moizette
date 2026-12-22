@@ -4,7 +4,7 @@ import { currentMonth, monthLabel, shiftMonth } from '../lib/dates';
 import { cx } from '../lib/utils';
 import { LeftIcon, RightIcon } from './Icons';
 
-export function Screen({ title, back, action, children }: { title: string; back?: string; action?: ReactNode; children: ReactNode }) {
+export function Screen({ title, logo, back, action, children }: { title: string; logo?: boolean; back?: string; action?: ReactNode; children: ReactNode }) {
   return (
     <main className="mx-auto max-w-lg px-4 pt-[calc(env(safe-area-inset-top)+1rem)] pb-[calc(env(safe-area-inset-bottom)+10.5rem)]">
       <header className="mb-4 flex min-h-11 items-center gap-1">
@@ -13,6 +13,7 @@ export function Screen({ title, back, action, children }: { title: string; back?
             <LeftIcon />
           </a>
         )}
+        {logo && <img src="/icons/favicon.svg" alt="" className="mr-2 size-9 rounded-xl" />}
         <h1 className="flex-1 text-2xl font-bold tracking-tight">{title}</h1>
         {action}
       </header>

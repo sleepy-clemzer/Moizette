@@ -94,8 +94,11 @@ export function EntrySheet({ categories, transaction, onClose }: Props) {
         </div>
       </div>
 
-      <div key={missing} className={cx('mt-4 flex items-baseline justify-center gap-2 text-6xl font-bold tracking-tight', missing > 0 && 'anim-secoue')}>
+      <div key={missing} className={cx('mt-4 flex items-baseline justify-center gap-2 text-[clamp(2.5rem,15vw,3.75rem)] leading-tight font-bold tracking-tight', missing > 0 && 'anim-secoue')}>
         <label htmlFor="montant" className="sr-only">Montant en euros</label>
+        {/* Le texte invisible donne au champ la largeur exacte du montant. */}
+        <span className="relative inline-block min-w-[0.6em]">
+        <span aria-hidden="true" className="invisible whitespace-pre">{amount || '0'}</span>
         <AmountInput
           id="montant"
           data-autofocus={transaction ? undefined : true}
@@ -107,9 +110,9 @@ export function EntrySheet({ categories, transaction, onClose }: Props) {
             const value = parseAmount(text);
             if (value) save({ amountCents: value });
           }}
-          style={{ width: `${Math.max(amount.length, 1) * 0.62 + 0.15}em` }}
-          className="max-w-[80%] bg-transparent text-right outline-none placeholder:text-doux/60"
+          className="absolute -inset-x-1 inset-y-0 w-[calc(100%+0.5rem)] bg-transparent px-1 text-center outline-none placeholder:text-doux/60"
         />
+        </span>
         <span className="text-4xl text-doux" aria-hidden="true">€</span>
       </div>
       <p id="montant-aide" className="min-h-6 text-center text-sm font-semibold text-depasse" role="alert">
@@ -145,12 +148,12 @@ export function EntrySheet({ categories, transaction, onClose }: Props) {
             aria-pressed={transaction ? c.id === categoryId : undefined}
             onClick={() => void pick(c)}
             className={cx(
-              'flex min-h-20 flex-col items-center justify-center gap-1 rounded-2xl bg-carte px-1 transition-transform active:scale-95',
+              'flex min-h-20 flex-col items-center justify-center gap-1 rounded-2xl bg-carte px-0.5 transition-transform active:scale-95',
               c.id === categoryId && 'ring-3 ring-texte',
             )}
           >
             <CategoryIcon category={c} className="size-9 text-xl" />
-            <span className="w-full truncate text-center text-[0.8125rem] leading-tight font-medium">{c.name}</span>
+            <span className="w-full truncate text-center text-xs leading-tight font-medium">{c.name}</span>
           </button>
         ))}
       </div>

@@ -96,8 +96,7 @@ test('import d’un relevé bancaire et d’un classeur Excel', async ({ page })
   await expect(page.getByText('2 lignes ignorées')).toBeVisible();
   await expect(page.getByText('date illisible (« 31/02/2026 »)')).toBeVisible();
 
-  await tab(page, 'Accueil');
-  await page.goto('/#/reglages/import');
+  await page.getByRole('button', { name: 'Importer un autre fichier' }).tap();
   await page.getByLabel('Choisir un fichier').setInputFiles('samples/depenses.xlsx');
   await page.getByRole('button', { name: 'Importer 4 lignes' }).tap();
   await expect(page.getByText('4 lignes importées')).toBeVisible();

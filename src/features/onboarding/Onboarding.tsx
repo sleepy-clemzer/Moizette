@@ -39,7 +39,7 @@ export function Onboarding() {
       <div className="flex-1">
         {step === 'promise' && (
           <>
-            <p className="font-bold text-doux">{APP.name}</p>
+            <p className="flex items-center gap-3 text-xl font-bold"><img src="/icons/favicon.svg" alt="" className="size-12 rounded-2xl" />{APP.name}</p>
             <h1 className="mt-6 text-[2.5rem] leading-[1.1] font-extrabold tracking-tight">Sache toujours combien il te reste.</h1>
             <div className="mt-8 rounded-3xl bg-foret p-5 text-sur-foret">
               <p className="text-sur-foret-doux">Exemple au 18 du mois</p>
@@ -75,7 +75,7 @@ export function Onboarding() {
                     return (
                       <button key={c.id} aria-pressed={on} onClick={() => toggle(c.id)} className={cx('flex min-h-14 items-center gap-2 rounded-2xl border-2 px-2 text-left font-semibold', on ? 'border-texte bg-carte' : 'border-transparent bg-creux text-doux line-through')}>
                         <CategoryIcon category={c} className={cx('size-9 text-lg', !on && 'grayscale')} />
-                        <span className="min-w-0 truncate">{c.name}</span>
+                        <span className="min-w-0 text-[0.9375rem] leading-tight">{c.name}</span>
                       </button>
                     );
                   })}

@@ -84,8 +84,9 @@ export function ImportScreen({ categories }: { categories: Category[] }) {
           </section>
           <IgnoredList ignored={step.ignored} open />
           <a href="#/historique" className="btn-principal w-full">Voir l’historique</a>
+          <button className="btn-second w-full" onClick={() => setStep({ name: 'choose' })}>Importer un autre fichier</button>
           {step.ids.length > 0 && (
-            <button className="btn-second w-full" onClick={async () => {
+            <button className="btn-danger w-full" onClick={async () => {
               await db.transactions.bulkDelete(step.ids);
               setStep({ name: 'choose' });
               toast({ message: 'Import annulé' });

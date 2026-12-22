@@ -7,6 +7,7 @@ export default defineConfig({
   workers: 3,
   timeout: 30_000,
   use: {
+    actionTimeout: 8_000,
     baseURL: 'http://localhost:4173',
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 2,

@@ -34,7 +34,7 @@ export function Dashboard({ month, onMonth, categories, onAdd, banner }: Props) 
   const days = daysInMonth(month);
 
   return (
-    <Screen title={APP.name}>
+    <Screen title={APP.name} logo>
       {banner}
       <MonthNav month={month} onChange={onMonth} />
       {data && (

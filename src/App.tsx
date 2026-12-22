@@ -66,7 +66,10 @@ function Main({ categories }: { categories: Category[] }) {
     return () => document.removeEventListener('visibilitychange', refresh);
   }, [toast]);
 
-  useEffect(() => scrollTo(0, 0), [tab, sub]);
+  // Accolades nécessaires : scrollTo renvoie une promesse sur les navigateurs récents.
+  useEffect(() => {
+    void scrollTo(0, 0);
+  }, [tab, sub]);
 
   // flushSync : le champ doit exister et prendre le focus pendant l'appui, sinon iOS n'ouvre pas le clavier.
   const add = () => flushSync(() => setAdding(true));
