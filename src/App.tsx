@@ -11,6 +11,7 @@ import { BackupScreen } from './features/backup/BackupScreen';
 import { BudgetScreen } from './features/budget/BudgetScreen';
 import { Dashboard } from './features/dashboard/Dashboard';
 import { ImportScreen } from './features/import/ImportScreen';
+import { isInstalled } from './features/onboarding/InstallHelp';
 import { Onboarding } from './features/onboarding/Onboarding';
 import { RecurringScreen } from './features/recurring/RecurringScreen';
 import { CategoriesScreen } from './features/settings/CategoriesScreen';
@@ -48,6 +49,11 @@ function Main({ categories }: { categories: Category[] }) {
   const [month, setMonth] = useState(currentMonth);
   const [adding, setAdding] = useState(false);
   const lastSeen = useRef(currentMonth());
+
+  // Une fois l'appli installée, le navigateur accepte plus volontiers de protéger les données.
+  useEffect(() => {
+    if (isInstalled()) void navigator.storage?.persist?.();
+  }, []);
 
   // Au lancement et à chaque retour au premier plan : récurrences du mois, et passage au nouveau mois.
   useEffect(() => {

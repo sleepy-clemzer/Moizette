@@ -153,7 +153,7 @@ export function EntrySheet({ categories, transaction, onClose }: Props) {
             )}
           >
             <CategoryIcon category={c} className="size-9 text-xl" />
-            <span className="w-full truncate text-center text-xs leading-tight font-medium">{c.name}</span>
+            <span className="w-full truncate text-center text-xs leading-tight font-medium tracking-tighter">{c.name}</span>
           </button>
         ))}
       </div>

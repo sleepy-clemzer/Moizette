@@ -47,15 +47,15 @@ function MonthPie({ slices }: { slices: Slice[] }) {
   const total = slices.reduce((s, x) => s + x.cents, 0);
   const pie = pieSlices(slices);
   const shown = pie.find((s) => s.id === active);
-  const select = (id: string) => setActive((old) => (old === id ? null : id));
   return (
     <div className="carte p-4">
       <div className="relative h-60" aria-hidden="true">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart accessibilityLayer={false}>
-            <Pie data={pie} dataKey="cents" nameKey="name" innerRadius="66%" outerRadius="100%" startAngle={90} endAngle={-270} stroke="var(--carte)" strokeWidth={2} isAnimationActive={false}
-              onClick={(_, i) => pie[i] && select(pie[i].id)}
-              onMouseEnter={(_, i) => pie[i] && setActive(pie[i].id)}>
+            <Pie data={pie} dataKey="cents" nameKey="name" rootTabIndex={-1} innerRadius="66%" outerRadius="100%" startAngle={90} endAngle={-270} stroke="var(--carte)" strokeWidth={2} isAnimationActive={false}
+              onClick={(_, i) => pie[i] && setActive(pie[i].id)}
+              onMouseEnter={(_, i) => pie[i] && setActive(pie[i].id)}
+              onMouseLeave={() => setActive(null)}>
               {pie.map((s) => <Cell key={s.id} fill={s.color} opacity={active && active !== s.id ? 0.35 : 1} style={{ outline: 'none', cursor: 'pointer' }} />)}
             </Pie>
           </PieChart>
